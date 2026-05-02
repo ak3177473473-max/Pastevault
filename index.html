@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>📦 PasteVault · Lifetime | AYUB KHAN</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --gold: #fbbf24;
+      --accent: #6366f1;
+      --text: #e2e8f0;
+      --border: #334155;
+    }
+    .light-mode {
+      --bg: #f1f5f9;
+      --card: #fff;
+      --gold: #b45309;
+      --accent: #4f46e5;
+      --text: #1e293b;
+      --border: #cbd5e1;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      transition: background 0.2s;
+    }
+    .app-wrap {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0.5rem;
+      gap: 0.5rem;
+      overflow: hidden;
+    }
+    .auth-screen {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-screen.hidden {
+      display: none;
+    }
+    .auth-card {
+      background: var(--card);
+      border-radius: 1.8rem;
+      padding: 2rem 1.5rem;
+      width: 380px;
+      max-width: 94vw;
+      text-align: center;
+      border: 2px solid var(--border);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, .25);
+    }
+    .auth-icon {
+      font-size: 3rem;
+    }
+    .auth-card h2 {
+      font-weight: 800;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #fbbf24, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: .3rem 0;
+    }
+    .auth-card input {
+      width: 100%;
+      padding: .6rem .9rem;
+      border-radius: 2rem;
+      border: 2px solid var(--border);
+      background: rgba(0, 0, 0, .15);
+      color: var(--text);
+      font-size: .82rem;
+      margin-bottom: .6rem;
+      outline: none;
+      text-align: center;
+      font-family: inherit;
+    }
+    .auth-card input:focus {
+      border-color: #fbbf24;
+    }
+    .btn {
+      padding: .55rem 1.3rem;
+      border-radius: 2rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .78rem;
+      transition: .15s;
+    }
+    .btn-gold {
+      width: 100%;
+      background: linear-gradient(115deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-size: .88rem;
+      box-shadow: 0 5px 15px rgba(245, 158, 11, .25);
+    }
+    .btn-gold:hover {
+      transform: translateY(-1px);
+    }
+    .link-text {
+      color: #6366f1;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: .7rem;
+      margin-top: .5rem;
+      display: block;
+    }
+    .auth-error {
+      color: #f87171;
+      font-size: .68rem;
+      margin-top: .3rem;
+      display: none;
+    }
+    .main-app {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.5rem;
+      overflow: hidden;
+    }
+    .main-app.active {
+      display: flex;
+    }
+    .glass {
+      background: var(--card);
+      border-radius: 1.3rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+    }
+    .paste-section {
+      flex-shrink: 0;
+    }
+    .history-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: .6rem;
+      gap: .3rem;
+    }
+    .top-row h2 {
+      color: var(--gold);
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .btn-sm {
+      padding: .25rem .6rem;
+      font-size: .6rem;
+      border-radius: 1.3rem;
+    }
+    .btn-out {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .btn-out:hover {
+      background: rgba(255, 255, 255, .04);
+    }
+    .btn-red {
+      background: rgba(239, 68, 68, .18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, .25);
+    }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      max-height: 180px;
+      background: rgba(0, 0, 0, .2);
+      border: 2px dashed var(--border);
+      border-radius: 1rem;
+      padding: .7rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: .82rem;
+      resize: vertical;
+      outline: none;
+      line-height: 1.4;
+    }
+    textarea:focus {
+      border-color: #6366f1;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+      margin-top: .4rem;
+    }
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem;
+      margin-bottom: .5rem;
+    }
+    .cat-tab {
+      padding: .2rem .55rem;
+      border-radius: 1.3rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: .6rem;
+      font-weight: 600;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .cat-tab.active {
+      background: #6366f1;
+      border-color: #6366f1;
+      color: #fff;
+    }
+    .search-input {
+      width: 100%;
+      padding: .35rem .7rem;
+      border-radius: 1.3rem;
+      border: 1.5px solid var(--border);
+      background: rgba(0, 0, 0, .15);
+      color: var(--text);
+      font-family: inherit;
+      font-size: .7rem;
+      outline: none;
+      margin-bottom: .4rem;
+      flex-shrink: 0;
+    }
+    .stats {
+      font-size: .58rem;
+      color: #94a3b8;
+      margin-bottom: .3rem;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: .35rem;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: .2rem;
+    }
+    .saved-card {
+      background: rgba(0, 0, 0, .15);
+      border-radius: .9rem;
+      padding: .45rem .55rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      position: relative;
+    }
+    .saved-card:hover {
+      border-color: #fbbf24;
+    }
+    .saved-card .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: .5rem;
+      color: #94a3b8;
+      margin-bottom: .1rem;
+    }
+    .saved-card .preview {
+      color: var(--text);
+      font-size: .62rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .saved-card .preview.expanded {
+      -webkit-line-clamp: unset;
+      display: block;
+    }
+    .del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, .3);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: .5rem;
+      opacity: 0;
+    }
+    .saved-card:hover .del-btn {
+      opacity: 1;
+    }
+    .manage-cat-row {
+      display: flex;
+      gap: .25rem;
+      margin-bottom: .4rem;
+    }
+    .manage-cat-row input {
+      flex: 1;
+      padding: .25rem .55rem;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, .15);
+      color: var(--text);
+      font-family: inherit;
+      font-size: .65rem;
+      outline: none;
+    }
+    .cat-modal-overlay,
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .8);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .cat-modal-overlay.active,
+    .confirm-overlay.active {
+      display: flex;
+    }
+    .cat-modal,
+    .confirm-box {
+      background: var(--card);
+      border-radius: 1.3rem;
+      padding: 1.2rem;
+      text-align: center;
+      border: 1px solid var(--border);
+      max-width: 380px;
+      width: 90%;
+    }
+    .cat-modal h3 {
+      color: var(--gold);
+      margin-bottom: .8rem;
+      font-size: .9rem;
+    }
+    .cat-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+      justify-content: center;
+      margin-bottom: .8rem;
+    }
+    .cat-option {
+      padding: .3rem .8rem;
+      border-radius: 1.3rem;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: .7rem;
+      font-family: inherit;
+    }
+    .cat-option.selected {
+      background: #6366f1;
+      border-color: #6366f1;
+      color: #fff;
+    }
+    .footer-credit {
+      text-align: center;
+      font-weight: 700;
+      font-size: .6rem;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #fbbf24, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    @media (max-width: 600px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-screen" id="loginScreen">
+    <div class="auth-card">
+      <div class="auth-icon">📦</div>
+      <h2>PasteVault</h2>
+      <p style="color:#94a3b8;font-size:.65rem;margin-bottom:.8rem;">Lifetime Access · By AYUB KHAN</p>
+      <input type="text" id="loginUser" placeholder="Username" autocomplete="off">
+      <input type="password" id="loginPass" placeholder="Password">
+      <button class="btn btn-gold" onclick="handleLogin()">🔓 Login</button>
+      <div class="auth-error" id="loginError">❌ Invalid!</div>
+      <span class="link-text" onclick="showRegister()">📝 Register →</span>
+    </div>
+  </div>
+
+  <div class="auth-screen hidden" id="registerScreen">
+    <div class="auth-card">
+      <div class="auth-icon">🆕</div>
+      <h2>Create Account</h2>
+      <p style="color:#94a3b8;font-size:.65rem;margin-bottom:.8rem;">Free Lifetime Access</p>
+      <input type="text" id="regUser" placeholder="Username" autocomplete="off">
+      <input type="password" id="regPass" placeholder="Password">
+      <input type="password" id="regPassConfirm" placeholder="Confirm Password">
+      <button class="btn btn-gold" onclick="handleRegister()">✅ Register</button>
+      <div class="auth-error" id="regError">❌ Error!</div>
+      <span class="link-text" onclick="showLogin()">🔙 Login →</span>
+    </div>
+  </div>
+
+  <div class="main-app app-wrap" id="mainApp">
+    <div class="glass paste-section">
+      <div style="text-align:center;margin-bottom:.3rem;">
+        <span style="background:linear-gradient(135deg,#fbbf24,#6366f1);color:#fff;padding:.15rem .8rem;border-radius:1.5rem;font-weight:800;font-size:.6rem;">⭐ AYUB KHAN ⭐</span>
+        <h1 style="font-weight:800;font-size:1.2rem;background:linear-gradient(135deg,#fbbf24,#6366f1,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">PasteVault Lifetime</h1>
+      </div>
+      <div class="top-row">
+        <h2>📝 New Paste</h2>
+        <div style="display:flex;gap:.25rem;align-items:center;">
+          <span style="color:#94a3b8;font-size:.6rem;" id="currentUserDisplay"></span>
+          <button class="btn btn-sm btn-out" onclick="handleLogout()">🚪</button>
+        </div>
+      </div>
+      <textarea id="pasteInput" placeholder="📋 Paste anything... Links, Posts, Urdu, Code, JSON..."></textarea>
+      <div class="btn-row">
+        <button class="btn btn-gold btn-sm" onclick="openCatModal()">💾 Save</button>
+        <button class="btn btn-out btn-sm" onclick="document.getElementById('pasteInput').value=''">🔄 Clear</button>
+        <button class="btn btn-out btn-sm" onclick="toggleMode()">🌓</button>
+      </div>
+    </div>
+
+    <div class="glass history-section">
+      <div class="top-row"><h2>📚 Saved</h2><div class="stats" id="totalCount">0</div></div>
+      <div class="manage-cat-row">
+        <input type="text" id="newCatInput" placeholder="New category...">
+        <button class="btn btn-sm btn-out" onclick="addCategory()">➕</button>
+        <button class="btn btn-sm btn-out" onclick="manageCategories()">⚙️</button>
+      </div>
+      <div class="cat-tabs" id="catTabs"><button class="cat-tab active" onclick="filterCat('all')">📋 All</button></div>
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search..." oninput="renderCards()">
+      <div class="cards-grid" id="cardsGrid"><div style="color:#64748b;text-align:center;padding:1rem;">📭 Empty</div></div>
+    </div>
+    <div class="footer-credit">© 2026 AYUB KHAN · Lifetime Access</div>
+  </div>
+
+  <div class="cat-modal-overlay" id="catModalOverlay">
+    <div class="cat-modal">
+      <h3>📂 Select Category</h3>
+      <div class="cat-options" id="catOptions"></div>
+      <button class="btn btn-gold btn-sm" onclick="confirmSave()" style="width:100%;">✅ Save</button>
+      <button class="btn btn-out btn-sm" onclick="closeCatModal()" style="width:100%;margin-top:.25rem;">❌ Cancel</button>
+    </div>
+  </div>
+
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <h3 style="color:#fca5a5;">🗑️ Delete?</h3>
+      <p style="color:#94a3b8;font-size:.75rem;">Cannot undo.</p>
+      <div class="btn-row" style="justify-content:center;margin-top:.8rem;">
+        <button class="btn btn-red btn-sm" id="confirmYes">✅ Yes</button>
+        <button class="btn btn-out btn-sm" onclick="closeConfirm()">❌ No</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const UK = 'pv_users_v4',
+        CKP = 'pv_cats_v4_',
+        DKP = 'pv_data_v4_',
+        SK = 'pv_session_v4',
+        MK = 'pv_mode_v4';
+      let cu = null,
+        items = [],
+        cats = ['General', 'Links', 'Urdu', 'Code', 'Notes'],
+        ac = 'all',
+        sc = 'General',
+        pd = null;
+
+      function gU() { try { return JSON.parse(localStorage.getItem(UK)) || {}; } catch (e) { return {}; } }
+
+      function sU(u) { localStorage.setItem(UK, JSON.stringify(u)); }
+
+      function cK() { return CKP + (cu || 'def'); }
+
+      function dK() { return DKP + (cu || 'def'); }
+
+      function lC() { try { let c = JSON.parse(localStorage.getItem(cK())); if (c && c.length) cats = c; } catch (e) {} }
+
+      function sC() { localStorage.setItem(cK(), JSON.stringify(cats)); }
+
+      function lI() { try { items = JSON.parse(localStorage.getItem(dK())) || []; } catch (e) { items = []; } }
+
+      function sI() { localStorage.setItem(dK(), JSON.stringify(items)); }
+
+      window.showRegister = () => { document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('registerScreen').classList.remove('hidden') };
+      window.showLogin = () => { document.getElementById('registerScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden') };
+
+      window.handleRegister = () => {
+        let u = document.getElementById('regUser').value.trim(),
+          p = document.getElementById('regPass').value.trim(),
+          pc = document.getElementById('regPassConfirm').value.trim(),
+          err = document.getElementById('regError');
+        if (!u || !p || p !== pc) { err.style.display = 'block';
+          err.textContent = '❌ Fill correctly!'; return }
+        if (u.length < 3 || p.length < 4) { err.style.display = 'block';
+          err.textContent = '❌ Min 3/4 chars!'; return }
+        let users = gU(); if (users[u]) { err.style.display = 'block';
+          err.textContent = '❌ Exists!'; return }
+        users[u] = { password: p };
+        sU(users);
+        err.style.display = 'none';
+        alert('✅ Registered!');
+        showLogin();
+      };
+
+      window.handleLogin = () => {
+        let u = document.getElementById('loginUser').value.trim(),
+          p = document.getElementById('loginPass').value.trim(),
+          users = gU();
+        if (users[u] && users[u].password === p) {
+          cu = u;
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('mainApp').classList.add('active');
+          document.getElementById('currentUserDisplay').textContent = '👤 ' + u;
+          document.getElementById('loginError').style.display = 'none';
+          lC();
+          lI();
+          rA();
+          localStorage.setItem(SK, u);
+        } else { document.getElementById('loginError').style.display = 'block' }
+      };
+      window.handleLogout = () => { cu = null;
+        items = [];
+        cats = ['General', 'Links', 'Urdu', 'Code', 'Notes'];
+        document.getElementById('mainApp').classList.remove('active');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        localStorage.removeItem(SK) };
+
+      window.toggleMode = () => { document.body.classList.toggle('light-mode');
+        localStorage.setItem(MK, document.body.classList.contains('light-mode') ? 'light' : 'dark') };
+
+      window.addCategory = () => { let n = document.getElementById('newCatInput').value.trim(); if (!n) return; if (cats
+          .includes(n)) return;
+        cats.push(n);
+        sC();
+        document.getElementById('newCatInput').value = '';
+        rA() };
+      window.manageCategories = () => {
+        let m = 'Delete category:\n\n' + cats.map((c, i) => `${i+1}. ${c}`).join('\n'),
+          d = prompt(m + '\n\nNumber to delete:');
+        if (d && parseInt(d) > 0 && parseInt(d) <= cats.length) { let c = cats[parseInt(d) - 1]; if (confirm(
+            `Delete "${c}"?`)) { items.forEach(i => { if (i.category === c) i.category = 'General' });
+            cats = cats.filter(x => x !== c);
+            sC();
+            sI();
+            rA() } }
+      };
+
+      window.openCatModal = () => { let t = document.getElementById('pasteInput').value.trim(); if (!t) return; let o =
+          document.getElementById('catOptions');
+        o.innerHTML = cats.map(c =>
+          `<button class="cat-option${sc===c?' selected':''}" onclick="selCat('${c}')">📁 ${c}</button>`).join('');
+        document.getElementById('catModalOverlay').classList.add('active') };
+      window.selCat = (c) => { sc = c;
+        document.querySelectorAll('.cat-option').forEach(b => b.classList.remove('selected'));
+        event.target.classList.add('selected') };
+      window.closeCatModal = () => { document.getElementById('catModalOverlay').classList.remove('active') };
+      window.confirmSave = () => { let t = document.getElementById('pasteInput').value.trim(); if (!t) return;
+        items.unshift({ id: Date.now(), text: t, category: sc, date: new Date().toISOString() }); if (items.length >
+          500) items = items.slice(0, 500);
+        sI();
+        document.getElementById('pasteInput').value = '';
+        closeCatModal();
+        rA() };
+
+      window.filterCat = (c) => { ac = c;
+        document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active')); if (event) event.target
+          .classList.add('active');
+        renderCards() };
+
+      function rA() {
+        document.getElementById('catTabs').innerHTML = '<button class="cat-tab' + (ac === 'all' ? ' active' : '') +
+          '" onclick="filterCat(\'all\')">📋 All</button>' + cats.map(c =>
+            `<button class="cat-tab${ac===c?' active':''}" onclick="filterCat('${c}')">📁 ${c}</button>`).join('');
+        renderCards();
+      }
+
+      function renderCards() {
+        let s = (document.getElementById('searchInput')?.value || '').toLowerCase(),
+          f = items.filter(i => { return i.text.toLowerCase().includes(s) && (ac === 'all' || i.category === ac) }),
+          g = document.getElementById('cardsGrid');
+        if (!f.length) { g.innerHTML =
+            '<div style="color:#64748b;text-align:center;padding:1rem;">📭 Empty</div>'; } else {
+          g.innerHTML = f.map(i => `<div class="saved-card" onclick="tE(${i.id},event)"><button class="del-btn" onclick="event.stopPropagation();cD(${i.id})">✕</button><div class="meta"><span>${new Date(i.date).toLocaleDateString('en-PK',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span><span style="background:rgba(99,102,241,.3);padding:.1rem .35rem;border-radius:.7rem;font-size:.45rem;">${i.category||'General'}</span></div><div class="preview">${i.text}</div><button class="btn btn-out btn-sm" onclick="event.stopPropagation();dT(${i.id})" style="font-size:.45rem;padding:.1rem .25rem;margin-top:.15rem;">📥 .txt</button></div>`)
+            .join('');
+        }
+        document.getElementById('totalCount').textContent = items.length + ' items · Lifetime';
+      }
+      window.tE = (id, e) => { let el = document.querySelector(`[onclick*="${id}"] .preview`); if (el) el.classList.toggle(
+          'expanded') };
+      window.dT = (id) => { let it = items.find(i => i.id === id); if (!it) return; let b = new Blob([it.text], { type: 'text/plain' });
+        let a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'paste_' + id + '.txt';
+        a.click() };
+      window.cD = (id) => { pd = id;
+        document.getElementById('confirmOverlay').classList.add('active') };
+      window.closeConfirm = () => { document.getElementById('confirmOverlay').classList.remove('active');
+        pd = null };
+      document.getElementById('confirmYes').onclick = () => { if (pd) { items = items.filter(i => i.id !== pd);
+          sI();
+          rA() } closeConfirm() };
+      document.getElementById('confirmOverlay').addEventListener('click', function(e) { if (e.target === this)
+        closeConfirm() });
+      document.getElementById('catModalOverlay').addEventListener('click', function(e) { if (e.target === this)
+        closeCatModal() });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeConfirm();
+          closeCatModal() } });
+
+      if (localStorage.getItem(SK)) { let s = localStorage.getItem(SK),
+          users = gU(); if (users[s]) { cu = s;
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('mainApp').classList.add('active');
+          document.getElementById('currentUserDisplay').textContent = '👤 ' + s;
+          lC();
+          lI();
+          rA() } }
+      if (localStorage.getItem(MK) === 'light') document.body.classList.add('light-mode');
+    })();
+  </script>
+</body>
+</html>
